@@ -1,0 +1,134 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  color: #1a1a1a;
+  background: #fafafa;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 12px;
+  gap: 8px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #f0f0f0;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #999;
+}
+
+.status.recording .status-dot {
+  background: #ef4444;
+  animation: pulse 1.5s infinite;
+}
+
+.status.idle .status-dot {
+  background: #999;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+}
+
+.toolbar button {
+  padding: 6px 14px;
+  font-size: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.toolbar button:hover {
+  background: #f0f0f0;
+}
+
+.toolbar button:active {
+  background: #e0e0e0;
+}
+
+.transcript {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+
+.transcript .placeholder {
+  color: #999;
+  font-style: italic;
+  text-align: center;
+  padding-top: 40px;
+}
+
+.segment {
+  margin-bottom: 8px;
+}
+
+.segment .timestamp {
+  font-size: 11px;
+  color: #888;
+  font-family: monospace;
+  margin-right: 6px;
+}
+
+.segment .text {
+  color: #1a1a1a;
+}
+
+.chunk-divider {
+  border-top: 1px dashed #ddd;
+  margin: 12px 0;
+  padding-top: 4px;
+  font-size: 11px;
+  color: #aaa;
+}
+
+.error {
+  color: #ef4444;
+  font-size: 12px;
+  padding: 8px;
+  background: #fef2f2;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}

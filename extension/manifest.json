@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Video Transcriber",
+  "version": "1.0.0",
+  "description": "Web動画の音声をキャプチャしてローカルWhisperで文字起こし",
+  "permissions": [
+    "tabCapture",
+    "activeTab",
+    "offscreen",
+    "sidePanel",
+    "storage"
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "src/sidepanel/sidepanel.html"
+  },
+  "background": {
+    "service_worker": "src/background/index.ts",
+    "type": "module"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "minimum_chrome_version": "116"
+}

@@ -1,0 +1,85 @@
+// Background ↔ Popup メッセージ
+export type StartCaptureMessage = {
+  type: "START_CAPTURE";
+};
+
+export type StopCaptureMessage = {
+  type: "STOP_CAPTURE";
+};
+
+export type GetStatusMessage = {
+  type: "GET_STATUS";
+};
+
+export type StatusResponse = {
+  isRecording: boolean;
+  serverConnected: boolean;
+};
+
+// Background ↔ Offscreen メッセージ
+export type StartRecordingMessage = {
+  type: "START_RECORDING";
+  target: "offscreen";
+  streamId: string;
+  serverUrl: string;
+  chunkInterval: number;
+  language: string;
+};
+
+export type StopRecordingMessage = {
+  type: "STOP_RECORDING";
+  target: "offscreen";
+};
+
+// Offscreen → Background → SidePanel メッセージ
+export type TranscriptionResultMessage = {
+  type: "TRANSCRIPTION_RESULT";
+  segments: TranscriptionSegment[];
+  text: string;
+  chunkIndex: number;
+};
+
+export type RecordingStateMessage = {
+  type: "RECORDING_STATE";
+  isRecording: boolean;
+};
+
+export type ErrorMessage = {
+  type: "ERROR";
+  message: string;
+};
+
+export type TranscriptionSegment = {
+  start: number;
+  end: number;
+  text: string;
+};
+
+// Popup → Background: サイドパネルを開く
+export type OpenSidePanelMessage = {
+  type: "OPEN_SIDE_PANEL";
+};
+
+export type ExtensionMessage =
+  | StartCaptureMessage
+  | StopCaptureMessage
+  | GetStatusMessage
+  | StartRecordingMessage
+  | StopRecordingMessage
+  | TranscriptionResultMessage
+  | RecordingStateMessage
+  | ErrorMessage
+  | OpenSidePanelMessage;
+
+// Storage に保存する設定
+export type Settings = {
+  serverUrl: string;
+  chunkInterval: number; // seconds
+  language: string;
+};
+
+export const DEFAULT_SETTINGS: Settings = {
+  serverUrl: "http://localhost:3456",
+  chunkInterval: 30,
+  language: "ja",
+};

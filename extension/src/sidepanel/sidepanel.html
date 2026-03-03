@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Video Transcriber</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Video Transcriber</h1>
+        <div id="status" class="status idle">
+          <span class="status-dot"></span>
+          <span id="status-text">停止中</span>
+        </div>
+      </header>
+
+      <div class="toolbar">
+        <button id="copy-btn" title="全文コピー">コピー</button>
+        <button id="clear-btn" title="クリア">クリア</button>
+      </div>
+
+      <div id="transcript" class="transcript">
+        <p class="placeholder">文字起こし結果がここに表示されます</p>
+      </div>
+    </div>
+
+    <script type="module" src="./index.ts"></script>
+  </body>
+</html>
