@@ -37,9 +37,10 @@ const DEFAULT_MODEL_PATH = path.join(
 );
 
 function printUsage(): void {
-  console.log(`Usage: tsx scripts/transcribe.ts [options] <audio-file>
+  console.log(`Usage: tsx scripts/transcribe.ts [options] <audio-file-or-url>
 
-音声ファイルを whisper-cpp で文字起こしします。
+音声ファイルまたは動画URLを whisper-cpp で文字起こしします。
+URLの場合は yt-dlp で音声をダウンロードしてから処理します。
 
 Options:
   -l, --language <lang>   言語コード (default: ja)
@@ -50,8 +51,26 @@ Options:
 
 Examples:
   tsx scripts/transcribe.ts recording.mp3
+  tsx scripts/transcribe.ts https://www.youtube.com/watch?v=xxxx
   tsx scripts/transcribe.ts -l en -f srt meeting.wav
   tsx scripts/transcribe.ts -f json -o result.json podcast.m4a`);
+}
+
+async function downloadAudio(url: string, destPath: string): Promise<void> {
+  console.error("音声をダウンロード中...");
+  const result = await spawnAsync("yt-dlp", [
+    "-x",
+    "--audio-format", "wav",
+    "--audio-quality", "0",
+    "--postprocessor-args", "ffmpeg:-ar 16000 -ac 1 -sample_fmt s16",
+    "-o", destPath,
+    "--no-playlist",
+    url,
+  ], { timeout: 600_000 });
+
+  if (result.code !== 0) {
+    throw new Error(`yt-dlp failed (code ${result.code}): ${result.stderr}`);
+  }
 }
 
 interface Segment {
@@ -143,32 +162,42 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  // 入力ファイルの存在チェック
-  const resolvedInput = path.resolve(inputPath);
-  try {
-    await fs.access(resolvedInput);
-  } catch {
-    console.error(`Error: ファイルが見つかりません: ${resolvedInput}`);
-    process.exit(1);
-  }
+  const input = inputPath as string;
+  const isUrl = input.startsWith("http://") || input.startsWith("https://");
 
   const tmpDir = path.join(os.tmpdir(), "video-transcriber-cli");
   await fs.mkdir(tmpDir, { recursive: true });
 
-  const baseName = path.basename(resolvedInput, path.extname(resolvedInput));
+  const baseName = isUrl
+    ? `url-${Date.now()}`
+    : path.basename(path.resolve(input), path.extname(input));
   const wavPath = path.join(tmpDir, `${baseName}-${Date.now()}.wav`);
 
   try {
-    // ffmpeg で WAV に変換
-    console.error("音声を変換中...");
-    await execFileAsync("ffmpeg", [
-      "-i", resolvedInput,
-      "-ar", "16000",
-      "-ac", "1",
-      "-sample_fmt", "s16",
-      "-y",
-      wavPath,
-    ]);
+    if (isUrl) {
+      // yt-dlp で音声をダウンロード（16kHz WAV 直接出力）
+      await downloadAudio(input, wavPath);
+    } else {
+      // 入力ファイルの存在チェック
+      const resolvedInput = path.resolve(input);
+      try {
+        await fs.access(resolvedInput);
+      } catch {
+        console.error(`Error: ファイルが見つかりません: ${resolvedInput}`);
+        process.exit(1);
+      }
+
+      // ffmpeg で WAV に変換
+      console.error("音声を変換中...");
+      await execFileAsync("ffmpeg", [
+        "-i", resolvedInput,
+        "-ar", "16000",
+        "-ac", "1",
+        "-sample_fmt", "s16",
+        "-y",
+        wavPath,
+      ]);
+    }
 
     // whisper-cpp で文字起こし
     console.error("文字起こし中...");

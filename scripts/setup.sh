@@ -20,11 +20,19 @@ else
 fi
 
 # whisper-cpp インストール
-if command -v whisper-cpp &> /dev/null; then
+if command -v whisper-cli &> /dev/null; then
   echo "[OK] whisper-cpp がインストール済み"
 else
   echo "whisper-cpp をインストールしています..."
   brew install whisper-cpp
+fi
+
+# yt-dlp インストール（URL文字起こし用）
+if command -v yt-dlp &> /dev/null; then
+  echo "[OK] yt-dlp: $(yt-dlp --version)"
+else
+  echo "yt-dlp をインストールしています..."
+  brew install yt-dlp
 fi
 
 # モデルディレクトリ
@@ -92,3 +100,4 @@ echo "  1. cd server && npm run dev    # ローカルサーバー起動"
 echo "  2. cd extension && npm run dev  # 拡張をビルド (extension/dist/)"
 echo "  3. chrome://extensions で extension/dist/ を読み込み"
 echo "  4. 動画を再生 → 拡張の Start ボタンで文字起こし開始"
+echo "  5. URL文字起こし: npx tsx scripts/transcribe.ts <URL>"

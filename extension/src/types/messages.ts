@@ -60,6 +60,12 @@ export type OpenSidePanelMessage = {
   type: "OPEN_SIDE_PANEL";
 };
 
+// SidePanel → Background: URLを開いて自動キャプチャ開始
+export type OpenUrlAndCaptureMessage = {
+  type: "OPEN_URL_AND_CAPTURE";
+  url: string;
+};
+
 export type ExtensionMessage =
   | StartCaptureMessage
   | StopCaptureMessage
@@ -69,7 +75,8 @@ export type ExtensionMessage =
   | TranscriptionResultMessage
   | RecordingStateMessage
   | ErrorMessage
-  | OpenSidePanelMessage;
+  | OpenSidePanelMessage
+  | OpenUrlAndCaptureMessage;
 
 // Storage に保存する設定
 export type Settings = {

@@ -61,6 +61,45 @@ h1 {
   50% { opacity: 0.4; }
 }
 
+.url-form {
+  display: flex;
+  gap: 6px;
+}
+
+.url-form input {
+  flex: 1;
+  padding: 6px 10px;
+  font-size: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  outline: none;
+}
+
+.url-form input:focus {
+  border-color: #6366f1;
+}
+
+.url-form button {
+  padding: 6px 12px;
+  font-size: 12px;
+  border: none;
+  border-radius: 6px;
+  background: #6366f1;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.url-form button:hover {
+  background: #4f46e5;
+}
+
+.url-form button:disabled {
+  background: #a5b4fc;
+  cursor: not-allowed;
+}
+
 .toolbar {
   display: flex;
   gap: 8px;

@@ -5,6 +5,36 @@ import type {
 } from "../types/messages.js";
 import { DEFAULT_SETTINGS } from "../types/messages.js";
 
+// URL を開いてタブのロード完了後にキャプチャを開始
+async function openUrlAndCapture(url: string): Promise<void> {
+  const tab = await chrome.tabs.create({ url, active: true });
+  if (!tab.id) throw new Error("タブの作成に失敗しました");
+
+  const tabId = tab.id;
+
+  await new Promise<void>((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      chrome.tabs.onUpdated.removeListener(listener);
+      reject(new Error("タブのロードがタイムアウトしました"));
+    }, 30_000);
+
+    function listener(
+      updatedTabId: number,
+      info: chrome.tabs.TabChangeInfo
+    ): void {
+      if (updatedTabId === tabId && info.status === "complete") {
+        clearTimeout(timeout);
+        chrome.tabs.onUpdated.removeListener(listener);
+        resolve();
+      }
+    }
+
+    chrome.tabs.onUpdated.addListener(listener);
+  });
+
+  await startCapture(tabId);
+}
+
 let isRecording = false;
 
 async function getSettings(): Promise<Settings> {
@@ -140,6 +170,17 @@ chrome.runtime.onMessage.addListener(
           const response: StatusResponse = { isRecording, serverConnected };
           sendResponse(response);
         })();
+        return true;
+      }
+
+      case "OPEN_URL_AND_CAPTURE": {
+        openUrlAndCapture(message.url)
+          .then(() => sendResponse({ success: true }))
+          .catch((error) => {
+            const msg =
+              error instanceof Error ? error.message : "Unknown error";
+            sendResponse({ error: msg });
+          });
         return true;
       }
 

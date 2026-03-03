@@ -5,6 +5,8 @@ const statusEl = document.getElementById("status")!;
 const statusTextEl = document.getElementById("status-text")!;
 const copyBtn = document.getElementById("copy-btn")!;
 const clearBtn = document.getElementById("clear-btn")!;
+const urlInput = document.getElementById("url-input") as HTMLInputElement;
+const urlSubmitBtn = document.getElementById("url-submit")!;
 
 let allText = "";
 
@@ -75,6 +77,17 @@ function setRecordingState(recording: boolean): void {
   }
 }
 
+function saveTranscript(): void {
+  const now = new Date();
+  const timestamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}_${String(now.getHours()).padStart(2, "0")}-${String(now.getMinutes()).padStart(2, "0")}`;
+  const filename = `transcript-${timestamp}.txt`;
+  const blob = new Blob([allText], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  chrome.downloads.download({ url, filename, saveAs: false }, () => {
+    URL.revokeObjectURL(url);
+  });
+}
+
 // メッセージリスナー
 chrome.runtime.onMessage.addListener((message: ExtensionMessage) => {
   switch (message.type) {
@@ -91,7 +104,11 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage) => {
     }
 
     case "RECORDING_STATE": {
+      const wasRecording = statusEl.classList.contains("recording");
       setRecordingState(message.isRecording);
+      if (wasRecording && !message.isRecording && allText) {
+        saveTranscript();
+      }
       break;
     }
 
@@ -118,6 +135,28 @@ clearBtn.addEventListener("click", () => {
   allText = "";
   transcriptEl.innerHTML =
     '<p class="placeholder">文字起こし結果がここに表示されます</p>';
+});
+
+// URLフォーム
+urlSubmitBtn.addEventListener("click", () => {
+  const url = urlInput.value.trim();
+  if (!url) return;
+
+  urlSubmitBtn.textContent = "開始中...";
+  urlSubmitBtn.setAttribute("disabled", "true");
+
+  chrome.runtime.sendMessage(
+    { type: "OPEN_URL_AND_CAPTURE", url },
+    (response) => {
+      urlSubmitBtn.removeAttribute("disabled");
+      urlSubmitBtn.textContent = "▶ 開始";
+      if (response?.error) {
+        addError(response.error as string);
+      } else {
+        urlInput.value = "";
+      }
+    }
+  );
 });
 
 // 初期状態を取得
