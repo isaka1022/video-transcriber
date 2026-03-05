@@ -100,6 +100,13 @@ sidepanelBtn.addEventListener("click", () => {
 languageSelect.addEventListener("change", saveSettings);
 chunkIntervalInput.addEventListener("change", saveSettings);
 
+// 録音状態の変化をリアルタイムで受け取る
+chrome.runtime.onMessage.addListener((message) => {
+  if (message.type === "RECORDING_STATE") {
+    refreshStatus();
+  }
+});
+
 // 初期化
 loadSettings();
 refreshStatus();

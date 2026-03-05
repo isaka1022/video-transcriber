@@ -78,14 +78,7 @@ function setRecordingState(recording: boolean): void {
 }
 
 function saveTranscript(): void {
-  const now = new Date();
-  const timestamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}_${String(now.getHours()).padStart(2, "0")}-${String(now.getMinutes()).padStart(2, "0")}`;
-  const filename = `transcript-${timestamp}.txt`;
-  const blob = new Blob([allText], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  chrome.downloads.download({ url, filename, saveAs: false }, () => {
-    URL.revokeObjectURL(url);
-  });
+  chrome.runtime.sendMessage({ type: "SAVE_TRANSCRIPT", text: allText });
 }
 
 // メッセージリスナー

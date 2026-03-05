@@ -66,6 +66,12 @@ export type OpenUrlAndCaptureMessage = {
   url: string;
 };
 
+// SidePanel → Background: テキストをファイル保存
+export type SaveTranscriptMessage = {
+  type: "SAVE_TRANSCRIPT";
+  text: string;
+};
+
 export type ExtensionMessage =
   | StartCaptureMessage
   | StopCaptureMessage
@@ -76,7 +82,8 @@ export type ExtensionMessage =
   | RecordingStateMessage
   | ErrorMessage
   | OpenSidePanelMessage
-  | OpenUrlAndCaptureMessage;
+  | OpenUrlAndCaptureMessage
+  | SaveTranscriptMessage;
 
 // Storage に保存する設定
 export type Settings = {

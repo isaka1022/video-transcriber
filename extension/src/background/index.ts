@@ -101,7 +101,15 @@ async function stopCapture(): Promise<void> {
   await chrome.runtime.sendMessage({
     type: "STOP_RECORDING",
     target: "offscreen",
+  }).catch(() => {});
+
+  // Offscreen ドキュメントを閉じてストリームを完全に解放
+  const contexts = await chrome.runtime.getContexts({
+    contextTypes: [chrome.runtime.ContextType.OFFSCREEN_DOCUMENT],
   });
+  if (contexts.length > 0) {
+    await chrome.offscreen.closeDocument();
+  }
 
   isRecording = false;
   broadcastState();
@@ -182,6 +190,17 @@ chrome.runtime.onMessage.addListener(
             sendResponse({ error: msg });
           });
         return true;
+      }
+
+      case "SAVE_TRANSCRIPT": {
+        const now = new Date();
+        const pad = (n: number) => String(n).padStart(2, "0");
+        const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+        const filename = `transcript-${timestamp}.txt`;
+        const dataUrl = `data:text/plain;charset=utf-8,${encodeURIComponent(message.text)}`;
+        chrome.downloads.download({ url: dataUrl, filename, saveAs: false });
+        sendResponse({ success: true });
+        break;
       }
 
       case "OPEN_SIDE_PANEL": {
