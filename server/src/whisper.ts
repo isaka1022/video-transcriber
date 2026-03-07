@@ -100,6 +100,6 @@ function parseTimestamp(ts: string): number {
   const parts = ts.split(":");
   const hours = Number(parts[0]);
   const minutes = Number(parts[1]);
-  const seconds = Number(parts[2]);
+  const seconds = Number(parts[2].replace(",", "."));
   return hours * 3600 + minutes * 60 + seconds;
 }
