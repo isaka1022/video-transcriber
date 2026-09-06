@@ -9,12 +9,12 @@ let language = "ja";
 let chunkInterval = 30;
 let isRecording = false;
 
-async function startRecording(streamId: string): Promise<void> {
+async function startRecording(streamId: string, mediaSource: "tab" | "desktop" = "tab"): Promise<void> {
   // stream ID から MediaStream を取得
   mediaStream = await navigator.mediaDevices.getUserMedia({
     audio: {
       mandatory: {
-        chromeMediaSource: "tab",
+        chromeMediaSource: mediaSource,
         chromeMediaSourceId: streamId,
       },
     } as MediaTrackConstraints,
@@ -137,7 +137,7 @@ chrome.runtime.onMessage.addListener(
         chunkInterval = message.chunkInterval;
         language = message.language;
 
-        startRecording(message.streamId)
+        startRecording(message.streamId, message.source)
           .then(() => sendResponse({ success: true }))
           .catch((error) => {
             const msg =

@@ -73,11 +73,33 @@ startBtn.addEventListener("click", async () => {
   await saveSettings();
   startBtn.disabled = true;
 
-  chrome.runtime.sendMessage({ type: "START_CAPTURE" }, (response) => {
-    if (response?.error) {
-      showError(response.error);
+  // ポップアップ内で tabCapture の streamId を取得（user gesture chain を維持）
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id) {
+    showError("アクティブなタブが見つかりません");
+    startBtn.disabled = false;
+    return;
+  }
+
+  chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id }, (streamId) => {
+    if (chrome.runtime.lastError || !streamId) {
+      showError(chrome.runtime.lastError?.message ?? "キャプチャに失敗しました");
+      startBtn.disabled = false;
+      return;
     }
-    refreshStatus();
+
+    // streamId を background に渡してキャプチャ開始
+    chrome.runtime.sendMessage(
+      { type: "START_CAPTURE_WITH_STREAM", streamId },
+      (response) => {
+        if (response?.error) {
+          showError(response.error);
+        } else {
+          chrome.runtime.sendMessage({ type: "OPEN_SIDE_PANEL" });
+        }
+        refreshStatus();
+      }
+    );
   });
 });
 
