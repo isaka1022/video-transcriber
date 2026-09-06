@@ -32,6 +32,11 @@ async function openUrlAndCapture(url: string): Promise<void> {
     chrome.tabs.onUpdated.addListener(listener);
   });
 
+  // 開いたタブを確実にアクティブにしてからキャプチャ
+  await chrome.tabs.update(tabId, { active: true });
+  // タブの切り替えが反映されるまで少し待つ
+  await new Promise((r) => setTimeout(r, 500));
+
   await startCapture(tabId);
 }
 
@@ -88,6 +93,7 @@ async function startCapture(tabId: number): Promise<void> {
     type: "START_RECORDING",
     target: "offscreen",
     streamId,
+    source: "tab" as const,
     serverUrl: settings.serverUrl,
     chunkInterval: settings.chunkInterval,
     language: settings.language,
@@ -137,8 +143,12 @@ chrome.runtime.onMessage.addListener(
           { active: true, currentWindow: true },
           async (tabs) => {
             const tab = tabs[0];
-            if (!tab?.id) {
+            if (!tab?.id || !tab.url) {
               sendResponse({ error: "アクティブなタブが見つかりません" });
+              return;
+            }
+            if (tab.url.startsWith("chrome://") || tab.url.startsWith("chrome-extension://")) {
+              sendResponse({ error: "Chromeの内部ページはキャプチャできません。対象のタブを開いてから再試行してください。" });
               return;
             }
             try {
@@ -152,6 +162,43 @@ chrome.runtime.onMessage.addListener(
           }
         );
         return true; // 非同期レスポンス
+      }
+
+      case "START_CAPTURE_WITH_STREAM": {
+        // ポップアップから streamId を受け取ってキャプチャ開始
+        (async () => {
+          try {
+            const settings = await getSettings();
+
+            // サーバーのヘルスチェック
+            try {
+              const res = await fetch(`${settings.serverUrl}/health`);
+              if (!res.ok) throw new Error("Server unhealthy");
+            } catch {
+              throw new Error("サーバーに接続できません。server を起動してください。");
+            }
+
+            await ensureOffscreenDocument();
+
+            await chrome.runtime.sendMessage({
+              type: "START_RECORDING",
+              target: "offscreen",
+              streamId: message.streamId,
+              source: "desktop" as const,
+              serverUrl: settings.serverUrl,
+              chunkInterval: settings.chunkInterval,
+              language: settings.language,
+            });
+
+            isRecording = true;
+            broadcastState();
+            sendResponse({ success: true });
+          } catch (error) {
+            const msg = error instanceof Error ? error.message : "Unknown error";
+            sendResponse({ error: msg });
+          }
+        })();
+        return true;
       }
 
       case "STOP_CAPTURE": {

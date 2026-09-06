@@ -21,6 +21,7 @@ export type StartRecordingMessage = {
   type: "START_RECORDING";
   target: "offscreen";
   streamId: string;
+  source: "tab" | "desktop";
   serverUrl: string;
   chunkInterval: number;
   language: string;
@@ -66,6 +67,18 @@ export type OpenUrlAndCaptureMessage = {
   url: string;
 };
 
+// SidePanel → Background: URLを開いてタブIDを返す
+export type OpenUrlMessage = {
+  type: "OPEN_URL";
+  url: string;
+};
+
+// SidePanel → Background: streamId を渡してキャプチャ開始
+export type StartCaptureWithStreamMessage = {
+  type: "START_CAPTURE_WITH_STREAM";
+  streamId: string;
+};
+
 // SidePanel → Background: テキストをファイル保存
 export type SaveTranscriptMessage = {
   type: "SAVE_TRANSCRIPT";
@@ -83,6 +96,8 @@ export type ExtensionMessage =
   | ErrorMessage
   | OpenSidePanelMessage
   | OpenUrlAndCaptureMessage
+  | OpenUrlMessage
+  | StartCaptureWithStreamMessage
   | SaveTranscriptMessage;
 
 // Storage に保存する設定

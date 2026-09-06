@@ -5,14 +5,18 @@
   "description": "Web動画の音声をキャプチャしてローカルWhisperで文字起こし",
   "permissions": [
     "tabCapture",
+    "desktopCapture",
     "activeTab",
     "offscreen",
     "sidePanel",
     "storage",
-    "downloads"
+    "downloads",
+    "clipboardRead",
+    "clipboardWrite"
   ],
   "host_permissions": [
-    "http://localhost:3456/*"
+    "http://localhost:3456/*",
+    "<all_urls>"
   ],
   "action": {
     "default_popup": "src/popup/popup.html",
